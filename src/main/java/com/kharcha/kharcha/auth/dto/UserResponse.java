@@ -1,4 +1,5 @@
 package com.kharcha.kharcha.auth.dto;
 
-public class UserResponse {
-}
+import java.time.Instant;
+
+public record UserResponse(Long id, String email, Instant createdAt) {}
