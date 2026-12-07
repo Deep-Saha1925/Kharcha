@@ -1,3 +1,13 @@
 spring:
   application:
     name: kharcha
+  datasource:
+    url: jdbc:postgresql://localhost:5432/kharcha
+    username: kharcha
+    password: kharcha
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema, Hibernate only checks it
+    open-in-view: false
+  flyway:
+    enabled: true
