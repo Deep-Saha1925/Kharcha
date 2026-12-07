@@ -1,4 +1,36 @@
 package com.kharcha.kharcha.common;
 
+import com.kharcha.kharcha.auth.EmailAlreadyExistsException;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+import java.time.Instant;
+import java.util.stream.Collectors;
+
+@RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    public record ErrorResponse(Instant timestamp, int status, String error,
+                                String message, String path) {}
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ErrorResponse> validation(MethodArgumentNotValidException ex,
+                                             HttpServletRequest req) {
+        String msg = ex.getBindingResult().getFieldErrors().stream()
+                .map(f -> f.getField() + " " + f.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        return build(HttpStatus.BAD_REQUEST, msg, req);
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    ResponseEntity<ErrorResponse> conflict(EmailAlreadyExistsException ex,
+                                           HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), req);
+    }
+
+    private ResponseEntity<ErrorResponse> build(HttpStatus s, String msg, HttpServletRequest req) {
+        return ResponseEntity.status(s).body(new ErrorResponse(
+                Instant.now(), s.value(), s.getReasonPhrase(), msg, req.getRequestURI()));
+    }
 }
