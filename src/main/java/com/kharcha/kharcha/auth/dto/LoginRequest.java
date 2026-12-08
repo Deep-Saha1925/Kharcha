@@ -1,4 +1,5 @@
 package com.kharcha.kharcha.auth.dto;
 
-public record LoginRequest() {
-}
+import jakarta.validation.constraints.*;
+
+public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {}
