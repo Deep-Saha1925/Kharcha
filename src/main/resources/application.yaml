@@ -11,3 +11,8 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+
+kharcha:
+  jwt:
+    secret: ${KHARCHA_JWT_SECRET:dev-only-secret-change-me-this-must-be-32+-bytes}
+    access-ttl-seconds: 900   # 15 minutes
