@@ -1,8 +1,11 @@
+server:
+  port: 8081
+
 spring:
   application:
     name: kharcha
   datasource:
-    url: jdbc:postgresql://localhost:5432/kharcha
+    url: jdbc:postgresql://localhost:5433/kharcha
     username: kharcha
     password: kharcha
   jpa:
