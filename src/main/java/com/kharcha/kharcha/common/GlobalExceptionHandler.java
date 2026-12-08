@@ -2,6 +2,7 @@ package com.kharcha.kharcha.common;
 
 import com.kharcha.kharcha.auth.EmailAlreadyExistsException;
 import com.kharcha.kharcha.auth.InvalidCredentialsException;
+import com.kharcha.kharcha.auth.InvalidRefreshTokenException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -38,6 +39,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     ResponseEntity<ErrorResponse> unauthorized(InvalidCredentialsException ex,
                                                HttpServletRequest req) {
+        return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    ResponseEntity<ErrorResponse> badRefresh(InvalidRefreshTokenException ex,
+                                             HttpServletRequest req) {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), req);
     }
 }

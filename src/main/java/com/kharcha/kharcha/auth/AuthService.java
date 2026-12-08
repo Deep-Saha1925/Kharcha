@@ -12,11 +12,14 @@ public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final RefreshTokenService refreshTokens;
 
-    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
+    public AuthService(UserRepository users, PasswordEncoder encoder,
+                       JwtService jwt, RefreshTokenService refreshTokens) {
         this.users = users;
         this.encoder = encoder;
         this.jwt = jwt;
+        this.refreshTokens = refreshTokens;
     }
 
     @Transactional
@@ -29,12 +32,31 @@ public class AuthService {
         return new UserResponse(saved.getId(), saved.getEmail(), saved.getCreatedAt());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TokenResponse login(LoginRequest req) {
         String email = req.email().trim().toLowerCase();
         User user = users.findByEmail(email)
                 .filter(u -> encoder.matches(req.password(), u.getPasswordHash()))
                 .orElseThrow(InvalidCredentialsException::new);
-        return new TokenResponse(jwt.generateAccessToken(user), "Bearer", jwt.getAccessTtlSeconds());
+        String refresh = refreshTokens.issueNewFamily(user.getId());
+        return tokens(user, refresh);
+    }
+
+    // Deliberately NOT @Transactional: an outer transaction would be marked
+    // rollback-only when rotate() throws, undoing the family revocation.
+    public TokenResponse refresh(RefreshRequest req) {
+        RefreshTokenService.Rotated rotated = refreshTokens.rotate(req.refreshToken());
+        User user = users.findById(rotated.userId())
+                .orElseThrow(InvalidRefreshTokenException::new);
+        return tokens(user, rotated.refreshToken());
+    }
+
+    public void logout(RefreshRequest req) {
+        refreshTokens.revoke(req.refreshToken());
+    }
+
+    private TokenResponse tokens(User user, String refreshToken) {
+        return new TokenResponse(jwt.generateAccessToken(user), refreshToken,
+                "Bearer", jwt.getAccessTtlSeconds());
     }
 }
