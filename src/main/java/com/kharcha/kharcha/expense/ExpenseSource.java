@@ -1,4 +1,3 @@
 package com.kharcha.kharcha.expense;
 
-public class ExpenseSource {
-}
+public enum ExpenseSource { MANUAL, AI, RECEIPT }
