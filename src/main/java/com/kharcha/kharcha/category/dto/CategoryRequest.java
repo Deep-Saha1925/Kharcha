@@ -1,4 +1,5 @@
 package com.kharcha.kharcha.category.dto;
 
-public class CategoryRequest {
-}
+import jakarta.validation.constraints.*;
+
+public record CategoryRequest(@NotBlank @Size(max = 50) String name) {}
