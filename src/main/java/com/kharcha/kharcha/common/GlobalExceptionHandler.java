@@ -47,4 +47,19 @@ public class GlobalExceptionHandler {
                                              HttpServletRequest req) {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), req);
     }
+
+    @ExceptionHandler(NotFoundException.class)
+    ResponseEntity<ErrorResponse> notFound(NotFoundException ex, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    ResponseEntity<ErrorResponse> badRequest(BadRequestException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    ResponseEntity<ErrorResponse> conflict(ConflictException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), req);
+    }
 }
