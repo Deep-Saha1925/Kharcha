@@ -1,4 +1,3 @@
 package com.kharcha.kharcha.report.dto;
 
-public class Point {
-}
+public record Point(String label, long totalMinor) {}

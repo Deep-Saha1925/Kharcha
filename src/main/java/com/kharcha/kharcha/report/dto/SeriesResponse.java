@@ -1,4 +1,5 @@
 package com.kharcha.kharcha.report.dto;
 
-public class SeriesResponse {
-}
+import java.util.List;
+
+public record SeriesResponse(String currency, String zone, List<Point> points) {}
