@@ -59,10 +59,11 @@ public class BudgetService {
 
     @Transactional(readOnly = true)
     public List<BudgetStatusResponse> status(Long userId, String month, String zoneId) {
-        ZoneId zone = parseZone(zoneId);
-        YearMonth ym = parseMonth(month, zone);
-        Instant from = ym.atDay(1).atStartOfDay(zone).toInstant();
-        Instant to = ym.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
+        ZoneId zone = Periods.zone(zoneId);
+        YearMonth ym = Periods.month(month, zone);
+        Periods.Range range = Periods.of(ym, zone);
+        Instant from = range.from();
+        Instant to = range.to();
 
         // currency -> (categoryId -> total); one aggregate query per distinct currency
         Map<String, Map<Long, Long>> totals = new HashMap<>();
