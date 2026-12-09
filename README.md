@@ -12,7 +12,7 @@ An AI-powered expense tracker, built as a **pure JSON REST API** with Java and S
 | 1 | Auth: register, login, JWT, refresh tokens, logout | Done    |
 | 2 | Categories and expense CRUD, pagination, filters | Done |
 | 3 | Budgets (monthly limits and live status) | Done |
-| 4 | Reports (monthly totals, by category) | Planned |
+| 4 | Reports (summary, daily, monthly) | Done |
 | 5 | AI categorization (async, with fallback) | Planned |
 | 6 | Receipt upload/parsing and natural-language entry | Planned |
 | 7 | Hardening: Testcontainers, Redis, rate limiting, CI, deploy | Planned |
@@ -84,6 +84,9 @@ All routes are under `/api/v1`. Errors are always JSON:
 | POST | `/auth/login` | Returns access and refresh tokens |
 | POST | `/auth/refresh` | Rotates the refresh token, returns a new pair |
 | POST | `/auth/logout` | Revokes the refresh token family |
+| GET | `/reports/summary?month=2026-12&zone=Asia/Kolkata` | Month total, vs last month, by category |
+| GET | `/reports/daily?month=2026-12` | Zero-filled daily series |
+| GET | `/reports/monthly?year=2026` | Zero-filled 12-month series |
 
 ### Authenticated (send `Authorization: Bearer <accessToken>`)
 
