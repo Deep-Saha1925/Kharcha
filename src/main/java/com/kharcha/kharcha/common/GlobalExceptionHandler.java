@@ -62,4 +62,10 @@ public class GlobalExceptionHandler {
     ResponseEntity<ErrorResponse> conflict(ConflictException ex, HttpServletRequest req) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), req);
     }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    ResponseEntity<ErrorResponse> integrity(org.springframework.dao.DataIntegrityViolationException ex,
+                                            HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, "Request conflicts with existing data", req);
+    }
 }
