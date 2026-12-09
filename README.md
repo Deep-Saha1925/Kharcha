@@ -6,12 +6,12 @@ An AI-powered expense tracker, built as a **pure JSON REST API** with Java and S
 
 ## Status
 
-| Phase | Goal | Status |
-|---|---|---|
-| 0 | Project setup, Postgres, Flyway | Done |
-| 1 | Auth: register, login, JWT, refresh tokens, logout | Done |
-| 2 | Categories and expense CRUD, pagination, filters | In progress |
-| 3 | Budgets | Planned |
+| Phase | Goal | Status  |
+|---|---|---------|
+| 0 | Project setup, Postgres, Flyway | Done    |
+| 1 | Auth: register, login, JWT, refresh tokens, logout | Done    |
+| 2 | Categories and expense CRUD, pagination, filters | Done |
+| 3 | Budgets (monthly limits and live status) | Done |
 | 4 | Reports (monthly totals, by category) | Planned |
 | 5 | AI categorization (async, with fallback) | Planned |
 | 6 | Receipt upload/parsing and natural-language entry | Planned |
@@ -97,6 +97,9 @@ All routes are under `/api/v1`. Errors are always JSON:
 | GET | `/expenses/{id}` | Get one expense |
 | PUT | `/expenses/{id}` | Update an expense |
 | DELETE | `/expenses/{id}` | Delete an expense |
+| GET/POST | `/budgets` | List / create a monthly budget (category or overall) |
+| PUT/DELETE | `/budgets/{id}` | Update the limit / delete |
+| GET | `/budgets/status?month=2026-12&zone=Asia/Kolkata` | Spent vs limit per budget |
 
 `GET /expenses` query params: `from`, `to` (ISO-8601 instants), `categoryId`, `page` (0-based), `size` (max 100).
 
