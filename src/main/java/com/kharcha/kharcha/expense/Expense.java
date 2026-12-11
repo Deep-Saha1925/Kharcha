@@ -46,6 +46,18 @@ public class Expense {
     @PreUpdate
     void onUpdate() { this.updatedAt = Instant.now(); }
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "categorization_status", nullable = false, length = 20)
+    private CategorizationStatus categorizationStatus = CategorizationStatus.NOT_NEEDED;
+
+    @Column(name = "categorization_attempts", nullable = false)
+    private int categorizationAttempts = 0;
+
+    public CategorizationStatus getCategorizationStatus() { return categorizationStatus; }
+    public int getCategorizationAttempts() { return categorizationAttempts; }
+    public void setCategorizationStatus(CategorizationStatus s) { this.categorizationStatus = s; }
+    public void setCategorizationAttempts(int n) { this.categorizationAttempts = n; }
+
     public Long getId() { return id; }
     public Long getUserId() { return userId; }
     public Long getCategoryId() { return categoryId; }
