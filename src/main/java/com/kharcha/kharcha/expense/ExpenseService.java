@@ -3,6 +3,7 @@ package com.kharcha.kharcha.expense;
 import com.kharcha.kharcha.category.CategoryRepository;
 import com.kharcha.kharcha.common.*;
 import com.kharcha.kharcha.expense.dto.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,17 +16,36 @@ public class ExpenseService {
 
     private final ExpenseRepository expenses;
     private final CategoryRepository categories;
+    private final ApplicationEventPublisher events;
 
-    public ExpenseService(ExpenseRepository expenses, CategoryRepository categories) {
+    public ExpenseService(ExpenseRepository expenses, CategoryRepository categories,
+                          ApplicationEventPublisher events) {
         this.expenses = expenses;
         this.categories = categories;
+        this.events = events;
     }
 
     @Transactional
     public ExpenseResponse create(Long userId, ExpenseRequest req) {
         Expense e = new Expense(userId);
         apply(e, userId, req);
-        return ExpenseResponse.from(expenses.save(e));
+        Expense saved = expenses.save(e);
+        publishIfPending(saved);
+        return ExpenseResponse.from(saved);
+    }
+
+    @Transactional
+    public ExpenseResponse update(Long userId, Long id, ExpenseRequest req) {
+        Expense e = find(userId, id);
+        apply(e, userId, req);
+        publishIfPending(e);
+        return ExpenseResponse.from(e);
+    }
+
+    private void publishIfPending(Expense e) {
+        if (e.getCategorizationStatus() == CategorizationStatus.PENDING) {
+            events.publishEvent(new ExpenseNeedsCategory(e.getId()));
+        }
     }
 
     @Transactional(readOnly = true)
@@ -45,13 +65,6 @@ public class ExpenseService {
         return PageResponse.from(
                 expenses.findAll(ExpenseSpecs.filter(userId, from, to, categoryId), pageable),
                 ExpenseResponse::from);
-    }
-
-    @Transactional
-    public ExpenseResponse update(Long userId, Long id, ExpenseRequest req) {
-        Expense e = find(userId, id);
-        apply(e, userId, req);
-        return ExpenseResponse.from(e); // dirty checking flushes on commit
     }
 
     @Transactional
@@ -75,5 +88,15 @@ public class ExpenseService {
         e.setMerchant(req.merchant());
         e.setDescription(req.description());
         e.setSpentAt(req.spentAt() != null ? req.spentAt() : Instant.now());
+
+        boolean hasText = notBlank(req.merchant()) || notBlank(req.description());
+        if (req.categoryId() == null && hasText) {
+            e.setCategorizationStatus(CategorizationStatus.PENDING);
+            e.setCategorizationAttempts(0);
+        } else {
+            e.setCategorizationStatus(CategorizationStatus.NOT_NEEDED);
+        }
     }
+
+    private static boolean notBlank(String s) { return s != null && !s.isBlank(); }
 }
