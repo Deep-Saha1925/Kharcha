@@ -13,7 +13,7 @@ An AI-powered expense tracker, built as a **pure JSON REST API** with Java and S
 | 2 | Categories and expense CRUD, pagination, filters | Done |
 | 3 | Budgets (monthly limits and live status) | Done |
 | 4 | Reports (summary, daily, monthly) | Done |
-| 5 | AI categorization (async, with fallback) | Planned |
+| 5 | AI categorization (async, with fallback) | Done |
 | 6 | Receipt upload/parsing and natural-language entry | Planned |
 | 7 | Hardening: Testcontainers, Redis, rate limiting, CI, deploy | Planned |
 
@@ -105,6 +105,8 @@ All routes are under `/api/v1`. Errors are always JSON:
 | GET | `/budgets/status?month=2026-12&zone=Asia/Kolkata` | Spent vs limit per budget |
 
 `GET /expenses` query params: `from`, `to` (ISO-8601 instants), `categoryId`, `page` (0-based), `size` (max 100).
+
+**AI categorization** runs asynchronously: the expense is saved as `PENDING` and categorized after commit by a bounded worker pool. The DB row is the job queue, and a sweeper retries stuck rows. The LLM only ever sees merchant and note text, can only choose from the user's category list, and its output is validated. Without an API key, keyword rules are used. **Privacy:** when a key is configured, merchant and note text are sent to Anthropic's API.
 
 ## Design decisions
 
