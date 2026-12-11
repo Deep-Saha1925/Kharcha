@@ -1,4 +1,3 @@
 package com.kharcha.kharcha.expense;
 
-public class ExpenseNeedsCategory {
-}
+public record ExpenseNeedsCategory(Long expenseId) {}

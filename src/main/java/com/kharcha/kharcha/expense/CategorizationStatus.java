@@ -1,4 +1,3 @@
 package com.kharcha.kharcha.expense;
 
-public class CategorizationStatus {
-}
+public enum CategorizationStatus { NOT_NEEDED, PENDING, DONE }
