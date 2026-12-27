@@ -106,8 +106,6 @@ All routes are under `/api/v1`. Errors are always JSON:
 
 `GET /expenses` query params: `from`, `to` (ISO-8601 instants), `categoryId`, `page` (0-based), `size` (max 100).
 
-**AI categorization** runs asynchronously: the expense is saved as `PENDING` and categorized after commit by a bounded worker pool. The DB row is the job queue, and a sweeper retries stuck rows. The LLM only ever sees merchant and note text, can only choose from the user's category list, and its output is validated. Without an API key, keyword rules are used. **Privacy:** when a key is configured, merchant and note text are sent to Anthropic's API.
-
 ## Design decisions
 
 **Money** is stored as `amount_minor` (a `long`, e.g. paise) plus a currency code. Floating point is never used for money.
@@ -116,6 +114,7 @@ All routes are under `/api/v1`. Errors are always JSON:
 - Refresh tokens are random opaque strings; only their SHA-256 hash is stored.
 - Every refresh rotates the token. Tokens belong to a family (one per login).
 - Presenting an already-revoked token revokes the whole family (theft detection).
+- **AI categorization** runs asynchronously: the expense is saved as `PENDING` and categorized after commit by a bounded worker pool. The DB row is the job queue, and a sweeper retries stuck rows. The LLM only ever sees merchant and note text, can only choose from the user's category list, and its output is validated. Without an API key, keyword rules are used. **Privacy:** when a key is configured, merchant and note text are sent to Anthropic's API.
 
 **Ownership**: the user id always comes from the verified token, never from the request. Another user's resource returns 404, not 403, so ids can't be probed.
 
