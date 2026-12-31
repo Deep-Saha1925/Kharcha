@@ -55,6 +55,7 @@ public class SecurityConfig {
         c.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
         src.registerCorsConfiguration("/api/**", c);
+        src.registerCorsConfiguration("/actuator/health", c);
         return src;
     }
 }
