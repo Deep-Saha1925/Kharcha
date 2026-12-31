@@ -8,7 +8,7 @@ An AI-powered expense tracker: a **JSON REST API** built with Java and Spring Bo
 
 | | URL |
 |---|---|
-| Web app | https://kharcha-frontend-inky.vercel.app/ |
+| Web app | https://my-kharcha-iota.vercel.app/ |
 | API base | https://kharcha-aznf.onrender.com/api/v1 |
 | Health check | https://kharcha-aznf.onrender.com/actuator/health |
 
