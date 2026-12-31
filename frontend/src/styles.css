@@ -1,37 +1,10 @@
-/* Kharcha: a ledger-inspired look. Cool paper, indigo ink, marigold used only as a highlighter. */
+/* Kharcha: a night ledger. Deep indigo paper, marigold ink for actions and totals. */
 :root {
-  color-scheme: light dark;
-  --bg: #f2f4f8;
-  --surface: #ffffff;
-  --ink: #1c2447;
-  --muted: #5a6385;
-  --rule: #cfd6e8;
-  --accent: #2b3a8f;
-  --accent-ink: #ffffff;
-  --mark: #f0a800;
-  --ok: #1f7a5c;
-  --warn: #b0701a;
-  --bad: #c23a22;
-  --c1: #2b3a8f; --c2: #e08a00; --c3: #1f7a5c; --c4: #b5367a; --c5: #4a90c2;
-  --c6: #8a6d3b; --c7: #6a4bc0; --c8: #c23a22; --c9: #7d8597;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1328;
-    --surface: #171c38;
-    --ink: #e7eafc;
-    --muted: #9aa3c7;
-    --rule: #2a3160;
-    --accent: #8e9cff;
-    --accent-ink: #0f1328;
-    --mark: #ffc233;
-    --ok: #4cc9a0;
-    --warn: #f0b44c;
-    --bad: #ff7b61;
-    --c1: #8e9cff; --c2: #ffc233; --c3: #4cc9a0; --c4: #f27bb4; --c5: #6fb7ea;
-    --c6: #d1a85f; --c7: #b59bff; --c8: #ff7b61; --c9: #a6aec4;
-  }
+  color-scheme: dark;
+  --bg: #11142b; --surface: #1a1e3d; --raised: #232850; --ink: #eef0ff; --muted: #a3aad0; --rule: #31376a;
+  --accent: #ffbe3d; --accent-ink: #231700; --mark: #ffbe3d; --ok: #4fd1a5; --warn: #f5b451; --bad: #ff7d66;
+  --c1: #8e9cff; --c2: #ffbe3d; --c3: #4fd1a5; --c4: #f27bb4; --c5: #6fb7ea;
+  --c6: #d1a85f; --c7: #b59bff; --c8: #ff7d66; --c9: #a6aec4;
 }
 
 * { box-sizing: border-box; }
@@ -203,4 +176,53 @@ input, select {
 
 @media (prefers-reduced-motion: reduce) {
   .meter-fill { transition: none; }
+}
+
+/* ---------- dark theme polish ---------- */
+h2 { font-size: 1.35rem; }
+input, select { background: var(--bg); min-height: 2.75rem; font-size: 1rem; border-radius: 8px; }
+input:hover, select:hover { border-color: var(--muted); }
+.btn { min-height: 2.75rem; border-radius: 10px; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.ghost { background: var(--raised); }
+.panel { border-radius: 14px; }
+.hero { background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: clamp(1.1rem, 4vw, 2rem); }
+.hero-total { color: var(--accent); overflow-wrap: anywhere; font-size: clamp(2.5rem, 10vw, 5rem); }
+.budget-row { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 0.75rem; }
+.ledger-head { border-bottom-color: var(--rule); }
+.bars { border-bottom-color: var(--rule); }
+
+.auth { margin: 0 auto; max-width: 26rem; padding: 8vh 1rem 2rem; }
+.auth-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: 1.5rem; display: grid; gap: 1rem; }
+.auth-brand { color: var(--accent); }
+
+.footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; }
+.footer a { color: var(--muted); padding: 0.6rem 0; }
+.footer a:hover { color: var(--accent); }
+
+/* ---------- phones ---------- */
+@media (max-width: 42rem) {
+  .shell { padding: 0 max(0.9rem, env(safe-area-inset-right)) calc(6rem + env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-left)); }
+  .topbar { justify-content: space-between; }
+  .account span { display: none; }
+  .account .link { min-height: 2.75rem; }
+  .topbar nav {
+    position: fixed; inset: auto 0 0 0; z-index: 10; gap: 0;
+    background: var(--surface); border-top: 1px solid var(--rule);
+    padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+  }
+  .topbar nav a { flex: 1; text-align: center; padding: 0.7rem 0; border: 0; border-radius: 10px; }
+  .topbar nav a.active { background: var(--raised); color: var(--accent); }
+  .toolbar > * { width: 100%; }
+  .toolbar > .link { min-height: 2.75rem; }
+  .monthnav { justify-content: space-between; }
+  .month-label { min-width: 0; }
+  .field.inline select { flex: 1; }
+  .fields { grid-template-columns: 1fr; }
+  .actions .btn { flex: 1; }
+  .ledger-row { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 0.9rem 1rem; margin-bottom: 0.75rem; }
+  .row-actions .link { min-height: 2.5rem; }
+  .legend-row { grid-template-columns: 0.75rem minmax(0, 1fr) auto auto; gap: 0.5rem; }
+  .bar-labels { font-size: 0.65rem; }
+  .bars { gap: 2px; }
 }
