@@ -75,7 +75,6 @@ export default function Login() {
         </button>
       </p>
       </div>
-      <p className="hint">The first sign in can take a minute while the server wakes up.</p>
       <Footer />
     </div>
   );
