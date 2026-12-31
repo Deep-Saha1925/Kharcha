@@ -4,6 +4,16 @@ An AI-powered expense tracker: a **JSON REST API** built with Java and Spring Bo
 
 *Kharcha* (खर्चा) is Hindi for "expense". The project doubles as a hands-on exercise in production-style backend engineering: auth, schema design, migrations, aggregation queries, background jobs, external API integration and (next) testing and deployment.
 
+## Live demo
+
+| | URL |
+|---|---|
+| Web app | https://kharcha-frontend-inky.vercel.app/ |
+| API base | https://kharcha-aznf.onrender.com/api/v1 |
+| Health check | https://kharcha-aznf.onrender.com/actuator/health |
+
+Register an account in the web app to try it. The API runs on a free Render instance, so the first request after a quiet period can take a minute or more. This is a demo, so don't enter sensitive data or reuse an important password.
+
 ## Status
 
 | Phase | Goal | Status |
@@ -16,7 +26,7 @@ An AI-powered expense tracker: a **JSON REST API** built with Java and Spring Bo
 | 5 | AI categorization (async, with keyword fallback) | Done |
 | UI | React frontend (`frontend/`) | Done |
 | 6 | Natural-language entry, receipt upload and parsing | Planned |
-| 7 | Hardening: Testcontainers, Redis rate limiting, idempotency keys, Docker, CI/CD | Planned |
+| 7 | Hardening: Testcontainers, Redis rate limiting, idempotency keys, Docker, CI/CD | In progress (Docker and deployment done) |
 
 ## Tech stack
 
@@ -41,7 +51,7 @@ An AI-powered expense tracker: a **JSON REST API** built with Java and Spring Bo
 ### Run the backend
 
 ```bash
-docker compose up -d          # Postgres on host port 5433
+docker compose up -d          # Postgres on host port 5432
 ./mvnw spring-boot:run        # API on http://localhost:8081
 ```
 
@@ -50,7 +60,7 @@ Flyway applies all migrations on startup.
 - Health: `GET http://localhost:8081/actuator/health`
 - Swagger UI: `http://localhost:8081/swagger-ui.html`. Log in via `POST /api/v1/auth/login`, click **Authorize** and paste only the access token.
 
-The ports are set by `spring.datasource.url` and `server.port` in `application.yml`.
+The ports are set by `spring.datasource.url` and `server.port` in `application.yaml`.
 
 ### Run the frontend
 
@@ -69,13 +79,25 @@ The frontend reads `VITE_API_URL` (default `http://localhost:8081/api/v1`). See 
 | `kharcha.jwt.secret` | `KHARCHA_JWT_SECRET` | dev placeholder | 32+ bytes. Always override outside local dev. |
 | `kharcha.jwt.access-ttl-seconds` | | `900` | Access token lifetime (15 min) |
 | `kharcha.jwt.refresh-ttl-days` | | `30` | Refresh token lifetime |
-| `kharcha.cors.allowed-origins` | | `http://localhost:3000,http://localhost:5173` | Comma-separated browser origins |
+| `kharcha.cors.allowed-origins` | `KHARCHA_CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173` | Comma-separated browser origins |
 | `kharcha.ai.api-key` | `ANTHROPIC_API_KEY` | empty | Empty means keyword rules only, no external calls |
 | `kharcha.ai.model` | | `claude-haiku-5-5` | Model used for categorization |
 | `kharcha.ai.daily-call-limit` | | `500` | In-memory cap on LLM calls per day |
-| `spring.datasource.url` | | `jdbc:postgresql://localhost:5433/kharcha` | |
+| `spring.datasource.url` | | `jdbc:postgresql://localhost:5432/kharcha` | |
 
 Never commit real secrets or API keys.
+
+## Deployment
+
+| Part | Host | Notes |
+|---|---|---|
+| Frontend | Vercel | Root directory `frontend`, with `VITE_API_URL` set to the API base URL |
+| API | Render | Built from the `Dockerfile`, health check `/actuator/health` |
+| Database | Neon (PostgreSQL) | Flyway migrates on startup |
+
+The API runs with `SPRING_PROFILES_ACTIVE=prod` (`application-prod.yaml`), which requires the database, JWT and CORS variables and turns Swagger UI off. See `.env.prod.example` for the list.
+
+`SPRING_DATASOURCE_URL` must not contain the username or password: use `jdbc:postgresql://HOST/DBNAME?sslmode=require` and set the credentials separately.
 
 ## API overview
 
@@ -166,12 +188,16 @@ Layering is controller, service, repository. DTOs (Java records) are separate fr
 ## Roadmap
 
 - **Phase 6**: natural-language entry ("450 uber to airport yesterday"), receipt upload and parsing
-- **Phase 7**: Testcontainers integration tests, Redis-backed rate limiting and per-user AI cost caps, idempotency keys, Dockerfile, GitHub Actions CI, structured logging
+- **Phase 7**: Testcontainers integration tests, Redis-backed rate limiting and per-user AI cost caps, idempotency keys, a passing CI pipeline, structured logging
 - Later: refresh token in an HttpOnly cookie, CSV import, multi-currency conversion, shared expenses
 
 ## Troubleshooting
 
-- **`password authentication failed` or odd timezone errors on startup**: another Postgres is probably holding port 5432. Kharcha's container uses host port 5433.
+- **`password authentication failed` or odd timezone errors on startup**: another Postgres is probably holding port 5432. Stop it, or change the port in both `docker-compose.yml` and `application.yaml`.
 - **`Port 8080 was already in use`**: change `server.port` (this project uses 8081).
 - **IntelliJ "JVM target 5" error**: reload the Maven project and set the project SDK and language level to 21.
 - **Browser shows a CORS error**: add the frontend origin to `kharcha.cors.allowed-origins` and restart the backend.
+
+## Author
+
+- Deep Saha
