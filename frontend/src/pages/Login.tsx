@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { errMsg } from '../hooks/useLoad';
+import Footer from '../components/Footer';
 
 export default function Login() {
   const { status, login, register } = useAuth();
@@ -32,6 +33,7 @@ export default function Login() {
     <div className="auth">
       <h1 className="auth-brand">Kharcha</h1>
       <p className="muted">Track where your money goes. Categories fill themselves in.</p>
+      <div className="auth-card">
       <form onSubmit={submit} className="stack">
         <label className="field">
           Email
@@ -72,6 +74,9 @@ export default function Login() {
           {signup ? 'Sign in' : 'Create an account'}
         </button>
       </p>
+      </div>
+      <p className="hint">The first sign in can take a minute while the server wakes up.</p>
+      <Footer />
     </div>
   );
 }
