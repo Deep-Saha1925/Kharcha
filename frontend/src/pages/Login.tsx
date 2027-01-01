@@ -3,6 +3,8 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { errMsg } from '../hooks/useLoad';
 import Footer from '../components/Footer';
+import Tips from '../components/Tips';
+import { serverReady } from '../lib/wake';
 
 export default function Login() {
   const { status, login, register } = useAuth();
@@ -19,6 +21,7 @@ export default function Login() {
     setError(null);
     setBusy(true);
     try {
+      await serverReady;
       if (mode === 'signin') await login(email.trim(), password);
       else await register(email.trim(), password);
     } catch (err) {
@@ -58,7 +61,8 @@ export default function Login() {
           </p>
         )}
         <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}
+          {busy && <span className="spinner" aria-hidden="true" />}
+          {busy ? (signup ? 'Creating account…' : 'Signing in…') : signup ? 'Create account' : 'Sign in'}
         </button>
       </form>
       <p className="muted">
@@ -75,6 +79,7 @@ export default function Login() {
         </button>
       </p>
       </div>
+      <Tips />
       <Footer />
     </div>
   );
