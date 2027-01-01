@@ -236,3 +236,6 @@ input:hover, select:hover { border-color: var(--muted); }
 .auth { animation: rise 0.4s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .auth, .tip { animation: none; } }
+
+.btn.logout { display: inline-flex; align-items: center; gap: 0.4rem; }
+.btn.logout:hover { color: var(--bad); border-color: var(--bad); }
