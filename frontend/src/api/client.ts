@@ -76,7 +76,7 @@ export function refreshSession(): Promise<boolean> {
         body: JSON.stringify({ refreshToken: stored }),
       });
       if (!res.ok) {
-        clearTokens();
+        if (res.status < 500) clearTokens();
         return false;
       }
       storeTokens((await res.json()) as TokenResponse);
